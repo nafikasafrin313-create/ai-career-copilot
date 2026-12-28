@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Career Copilot</title>
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#14263d;--line:#b8c8da;--go:#1d5fd1}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a29;--card:#18263a;--ink:#e8eef6;--line:#3a5070;--go:#3b7de8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:32px 16px}
+h1{margin:0 0 4px;font-size:2rem}
+label{display:block;margin:16px 0 4px;font-weight:600}
+input,textarea,select{width:100%;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{width:100%;margin-top:20px;padding:14px;font:600 1rem system-ui;color:#fff;background:var(--go);border:0;border-radius:8px}
+button:disabled{opacity:.6}
+#out{white-space:pre-wrap;margin-top:24px;padding-left:16px;border-left:4px solid var(--go)}
+#out:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>AI Career Copilot</h1>
+<p>Tell it what you know and where you want to go.</p>
+<label for="skills">Your skills</label>
+<textarea id="skills" rows="3" placeholder="Python, SQL, basic ML"></textarea>
+<label for="role">Target role</label>
+<input id="role" placeholder="Data Scientist">
+<label for="level">Level</label>
+<select id="level"><option>Student</option><option>Fresher</option><option>Working professional</option></select>
+<button id="go">Get my roadmap</button>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("out").textContent = "Building your roadmap...";
+  try {
+    const r = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ skills: $("skills").value, role: $("role").value, level: $("level").value })
+    });
+    const d = await r.json();
+    $("out").textContent = d.text || d.error;
+  } catch {
+    $("out").textContent = "Request failed. Check your connection and try again.";
+  }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
